@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GV Market — Greenville Currency</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Outfit:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f8f7f4;
+  --white: #ffffff;
+  --ink: #141412;
+  --mid: #4a4a46;
+  --muted: #9c9c95;
+  --border: #e2e1da;
+  --light: #efede8;
+  --gold: #9a7c4f;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 99;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 60px;
+  background: rgba(248,247,244,0.92);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: 19px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.nav-link {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-link:hover { color: var(--ink); }
+
+.nav-btn {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--ink);
+  padding: 11px 28px;
+  border-radius: 2px;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.nav-btn:hover { opacity: 0.72; }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 140px 24px 110px;
+  position: relative;
+}
+
+.hero-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: up 0.9s 0.1s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(64px, 10.5vw, 136px);
+  line-height: 0.92;
+  letter-spacing: -1px;
+  color: var(--ink);
+  opacity: 0;
+  animation: up 0.9s 0.2s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+
+.hero h1 i { color: var(--gold); }
+
+.hero-body {
+  margin-top: 40px;
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--muted);
+  line-height: 1.9;
+  max-width: 380px;
+  opacity: 0;
+  animation: up 0.9s 0.33s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+
+.hero-cta {
+  margin-top: 56px;
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: up 0.9s 0.46s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+
+.btn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 15px 40px;
+  border-radius: 2px;
+  transition: all 0.22s;
+  display: inline-block;
+}
+
+.btn-solid { background: var(--ink); color: #fff; }
+.btn-solid:hover { background: #2e2e2a; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { border-color: #aaa9a3; }
+
+.hero-indicator {
+  position: absolute;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: up 1s 1s ease forwards;
+}
+
+.hero-indicator span {
+  font-size: 9px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.indicator-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--border), transparent);
+}
+
+@keyframes up {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── TICKER ─── */
+.ticker {
+  overflow: hidden;
+  padding: 15px 0;
+  background: var(--light);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.ticker-inner {
+  display: flex;
+  width: max-content;
+  animation: scroll 32s linear infinite;
+}
+
+.tick {
+  padding: 0 56px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tick strong { color: var(--ink); font-weight: 500; }
+
+@keyframes scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ─── LAYOUT ─── */
+.wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 116px 40px;
+}
+
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: 64px;
+  flex-wrap: wrap;
+}
+
+.sec-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(38px, 5vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+
+.sec-title i { color: var(--gold); }
+
+.sec-aside {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.85;
+  max-width: 230px;
+  text-align: right;
+  font-weight: 300;
+}
+
+.rule { width: 100%; height: 1px; background: var(--border); }
+
+/* ─── PRICING ─── */
+.price-table {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.price-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  align-items: center;
+  padding: 22px 40px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.18s;
+  position: relative;
+}
+
+.price-row:last-child { border-bottom: none; }
+.price-row:hover { background: var(--light); }
+
+.price-row.head {
+  background: var(--ink);
+  padding: 14px 40px;
+}
+
+.head-col {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+
+.price-row.pop { background: #faf7f1; }
+
+.pop-tag {
+  position: absolute;
+  right: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  border: 1px solid rgba(154,124,79,0.3);
+  padding: 4px 12px;
+  border-radius: 100px;
+}
+
+.p-amount {
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.p-amount span {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 300;
+  margin-left: 4px;
+}
+
+.p-cost {
+  font-family: 'DM Mono', monospace;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.p-cost small {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.p-rate {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+/* ─── PAYMENT ─── */
+.pay-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pay-card {
+  background: var(--white);
+  padding: 60px 48px;
+  transition: background 0.2s;
+}
+
+.pay-card:hover { background: var(--light); }
+
+.pay-icon {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Simple SVG icons instead of emoji */
+.pay-icon svg { width: 18px; height: 18px; stroke: var(--mid); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.pay-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.pay-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.85;
+  font-weight: 300;
+  max-width: 260px;
+}
+
+/* ─── RULES ─── */
+.rules-list {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.rule-row {
+  display: flex;
+  gap: 36px;
+  align-items: flex-start;
+  padding: 32px 40px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.18s;
+}
+
+.rule-row:last-child { border-bottom: none; }
+.rule-row:hover { background: var(--light); }
+
+.rule-n {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  padding-top: 3px;
+  flex-shrink: 0;
+  width: 26px;
+}
+
+.rule-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 7px;
+  letter-spacing: 0.1px;
+}
+
+.rule-text {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.85;
+  font-weight: 300;
+}
+
+/* ─── CTA ─── */
+.cta {
+  background: var(--ink);
+  text-align: center;
+  padding: 120px 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta::before {
+  content: 'GVM';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Playfair Display', serif;
+  font-size: 400px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.018);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cta-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 32px;
+  position: relative;
+}
+
+.cta h2 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(52px, 8vw, 100px);
+  line-height: 0.95;
+  letter-spacing: -1px;
+  color: #fff;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.cta h2 i { color: var(--gold); }
+
+.cta p {
+  font-size: 15px;
+  color: rgba(255,255,255,0.32);
+  margin-bottom: 56px;
+  font-weight: 300;
+  position: relative;
+}
+
+.btn-white {
+  background: #fff;
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 16px 44px;
+  border-radius: 2px;
+  display: inline-block;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.btn-white:hover { background: #e6e4df; }
+
+/* ─── FOOTER ─── */
+footer {
+  background: #0e0e0c;
+  padding: 44px 60px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  gap: 24px;
+}
+
+.f-logo {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+}
+
+.f-copy {
+  font-size: 11px;
+  color: rgba(255,255,255,0.18);
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.f-note {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: rgba(255,255,255,0.1);
+  letter-spacing: 1.5px;
+  text-align: right;
+  line-height: 2;
+  text-transform: uppercase;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 760px) {
+  nav { padding: 0 20px; }
+  .nav-right .nav-link { display: none; }
+  .wrap { padding: 80px 20px; }
+  .sec-head { flex-direction: column; align-items: flex-start; }
+  .sec-aside { text-align: left; max-width: 100%; }
+  .price-row { padding: 18px 20px; grid-template-columns: 1fr 1fr; }
+  .price-row .p-rate { display: none; }
+  .pop-tag { display: none; }
+  .pay-grid { grid-template-columns: 1fr; }
+  .pay-card { padding: 40px 28px; }
+  .rule-row { padding: 24px 20px; gap: 18px; }
+  footer { grid-template-columns: 1fr; text-align: center; }
+  .f-note, .f-copy { text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">GV Market</a>
+  <div class="nav-right">
+    <a href="#pricing" class="nav-link">Pricing</a>
+    <a href="#payment" class="nav-link">Payment</a>
+    <a href="#rules" class="nav-link">Rules</a>
+    <a href="#contact" class="nav-btn">Order Now</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-label">Greenville — In-Game Currency</div>
+  <h1>Premium<br><i>Cash,</i><br>Delivered.</h1>
+  <p class="hero-body">The cleanest way to get Greenville money. Simple pricing, two payment options, instant delivery.</p>
+  <div class="hero-cta">
+    <a href="#pricing" class="btn btn-solid">View Pricing</a>
+    <a href="#contact" class="btn btn-ghost">Open a Ticket</a>
+  </div>
+  <div class="hero-indicator">
+    <span>Scroll</span>
+    <div class="indicator-line"></div>
+  </div>
+</div>
+
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="tick"><strong>1M</strong> &mdash; 60 R$</span>
+    <span class="tick"><strong>2M</strong> &mdash; 110 R$</span>
+    <span class="tick"><strong>3M</strong> &mdash; 170 R$</span>
+    <span class="tick"><strong>4M</strong> &mdash; 230 R$</span>
+    <span class="tick"><strong>5M</strong> &mdash; 290 R$</span>
+    <span class="tick"><strong>6M</strong> &mdash; 350 R$</span>
+    <span class="tick"><strong>7M</strong> &mdash; 410 R$</span>
+    <span class="tick"><strong>8M</strong> &mdash; 470 R$</span>
+    <span class="tick"><strong>9M</strong> &mdash; 530 R$</span>
+    <span class="tick"><strong>10M</strong> &mdash; 590 R$</span>
+    <span class="tick"><strong>1M</strong> &mdash; 60 R$</span>
+    <span class="tick"><strong>2M</strong> &mdash; 110 R$</span>
+    <span class="tick"><strong>3M</strong> &mdash; 170 R$</span>
+    <span class="tick"><strong>4M</strong> &mdash; 230 R$</span>
+    <span class="tick"><strong>5M</strong> &mdash; 290 R$</span>
+    <span class="tick"><strong>6M</strong> &mdash; 350 R$</span>
+    <span class="tick"><strong>7M</strong> &mdash; 410 R$</span>
+    <span class="tick"><strong>8M</strong> &mdash; 470 R$</span>
+    <span class="tick"><strong>9M</strong> &mdash; 530 R$</span>
+    <span class="tick"><strong>10M</strong> &mdash; 590 R$</span>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="wrap" id="pricing">
+  <div class="sec-head">
+    <div>
+      <div class="sec-eyebrow">01 — Pricing</div>
+      <h2 class="sec-title">Simple,<br><i>transparent</i><br>rates.</h2>
+    </div>
+    <p class="sec-aside">All prices are final. No hidden fees. Pay in Robux or PaySafe, your choice.</p>
+  </div>
+
+  <div class="price-table">
+    <div class="price-row head">
+      <span class="head-col">Amount</span>
+      <span class="head-col">Price (Robux)</span>
+      <span class="head-col">Rate per million</span>
+    </div>
+    <div class="price-row">
+      <div class="p-amount">1 <span>million</span></div>
+      <div class="p-cost">60 <small>R$</small></div>
+      <div class="p-rate">60 R$ / M</div>
+    </div>
+    <div class="price-row">
+      <div class="p-amount">2 <span>million</span></div>
+      <div class="p-cost">110 <small>R$</small></div>
+      <div class="p-rate">55 R$ / M</div>
+    </div>
+    <div class="price-row">
+      <div class="p-amount">3 <span>million</span></div>
+      <div class="p-cost">170 <small>R$</small></div>
+      <div class="p-rate">56.6 R$ / M</div>
+    </div>
+    <div class="price-row">
+      <div class="p-amount">4 <span>million</span></div>
+      <div class="p-cost">230 <small>R$</small></div>
+      <div class="p-rate">57.5 R$ / M</div>
+    </div>
+    <div class="price-row pop">
+      <div class="p-amount">5 <span>million</span></div>
+      <div class="p-cost">290 <small>R$</small></div>
+      <div class="p-rate">58 R$ / M</div>
+      <span class="pop-tag">Most Popular</span>
+    </div>
+    <div class="price-row">
+      <div class="p-amount">6 <span>million</span></div>
+      <div class="p-cost">350 <small>R$</small></div>
+      <div class="p-rate">58.3 R$ / M</div>
+    </div>
+    <div class="price-row">
+      <div class="p-amount">7 <span>million</span></div>
+      <div class="p-cost">410 <small>R$</small></div>
+      <div class="p-rate">58.5 R$ / M</div>
+    </div>
+    <div class="price-row">
+      <div class="p-amount">8 <span>million</span></div>
+      <div class="p-cost">470 <small>R$</small></div>
+      <div class="p-rate">58.7 R$ / M</div>
+    </div>
+    <div class="price-row">
+      <div class="p-amount">9 <span>million</span></div>
+      <div class="p-cost">530 <small>R$</small></div>
+      <div class="p-rate">58.8 R$ / M</div>
+    </div>
+    <div class="price-row">
+      <div class="p-amount">10 <span>million</span></div>
+      <div class="p-cost">590 <small>R$</small></div>
+      <div class="p-rate">59 R$ / M</div>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<!-- PAYMENT -->
+<div class="wrap" id="payment">
+  <div class="sec-head">
+    <div>
+      <div class="sec-eyebrow">02 — Payment</div>
+      <h2 class="sec-title">Two ways<br>to <i>pay.</i></h2>
+    </div>
+    <p class="sec-aside">Always specify your method when opening a ticket to avoid delays.</p>
+  </div>
+
+  <div class="pay-grid">
+    <div class="pay-card">
+      <div class="pay-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      </div>
+      <div class="pay-name">PaySafe</div>
+      <div class="pay-desc">Secure, anonymous voucher payment. Accepted for any order size with no account required.</div>
+    </div>
+    <div class="pay-card">
+      <div class="pay-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <div class="pay-name">Robux</div>
+      <div class="pay-desc">Send the exact Robux amount directly on Roblox. State "Robux" when opening your ticket.</div>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<!-- RULES -->
+<div class="wrap" id="rules">
+  <div class="sec-head">
+    <div>
+      <div class="sec-eyebrow">03 — Rules</div>
+      <h2 class="sec-title">Before you<br><i>order.</i></h2>
+    </div>
+  </div>
+
+  <div class="rules-list">
+    <div class="rule-row">
+      <span class="rule-n">01</span>
+      <div>
+        <div class="rule-name">Payment is sent first</div>
+        <div class="rule-text">All payments must be completed before delivery begins. No exceptions.</div>
+      </div>
+    </div>
+    <div class="rule-row">
+      <span class="rule-n">02</span>
+      <div>
+        <div class="rule-name">Be clear about your method</div>
+        <div class="rule-text">State PaySafe or Robux when you open a ticket. This prevents any confusion or delay.</div>
+      </div>
+    </div>
+    <div class="rule-row">
+      <span class="rule-n">03</span>
+      <div>
+        <div class="rule-name">No refunds after delivery</div>
+        <div class="rule-text">Once the cash has been delivered, no refunds will be issued. Double-check your amount before paying.</div>
+      </div>
+    </div>
+    <div class="rule-row">
+      <span class="rule-n">04</span>
+      <div>
+        <div class="rule-name">Zero tolerance for scams</div>
+        <div class="rule-text">Any attempt to scam results in a permanent ban with no appeal.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta" id="contact">
+  <div class="cta-eyebrow">04 — Order</div>
+  <h2>Ready<br>to <i>order?</i></h2>
+  <p>Open a ticket and get your cash within minutes.</p>
+  <a href="#" class="btn-white">Open a Ticket</a>
+</div>
+
+<footer>
+  <div class="f-logo">GV Market</div>
+  <div class="f-copy">&copy; 2025 GV Market &mdash; All rights reserved</div>
+  <div class="f-note">Not affiliated with Roblox Corp.<br>Greenville in-game currency only</div>
+</footer>
+
+</body>
+</html>
